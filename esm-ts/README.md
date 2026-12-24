@@ -103,6 +103,15 @@ esm-ts/
 
 ## Docker
 
+- **Create the Compose environment file and set a strong JWT secret:**
+
+  ```bash
+  cp .env.example .env
+  ```
+
+  Edit `.env` and replace `replace_with_a_strong_random_secret` for `SECRET`.
+  Docker Compose automatically reads this `.env` file.
+
 - **Run with Docker Compose (App + MongoDB):**
   ```bash
   docker compose up -d --build
