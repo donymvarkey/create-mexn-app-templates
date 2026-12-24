@@ -14,6 +14,6 @@ const router = Router();
  *      200:
  *        description: Server running
  */
-router.get('/', healthController as any);
+router.get('/', healthController);
 
 export default router;

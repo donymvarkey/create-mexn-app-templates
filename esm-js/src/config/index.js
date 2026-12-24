@@ -6,15 +6,16 @@ config();
 const envSchema = z.object({
   PORT: z.string().default('8000'),
   DATABASE_URL: z.string({
-    required_error: 'DATABASE_URL environment variable is required',
+    message: 'DATABASE_URL environment variable is required',
   }),
   SECRET: z.string({
-    required_error: 'SECRET environment variable is required for JWT',
+    message: 'SECRET environment variable is required for JWT',
   }),
   NODE_ENV: z
     .enum(['development', 'production', 'test'])
     .default('development'),
   SERVER_URL: z.string().default('http://localhost:8000'),
+  CORS_ORIGIN: z.string().default(''),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
@@ -32,4 +33,5 @@ export default {
   secret: envVars.SECRET,
   env: envVars.NODE_ENV,
   server_url: envVars.SERVER_URL,
+  cors_origin: envVars.CORS_ORIGIN,
 };

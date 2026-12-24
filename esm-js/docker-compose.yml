@@ -8,11 +8,12 @@ services:
     ports:
       - '${PORT:-8000}:8000'
     environment:
-      - NODE_ENV=production
+      - NODE_ENV=${NODE_ENV:-production}
       - PORT=8000
-      - SERVER_URL=http://localhost:8000
-      - SECRET=${SECRET:-super_secret_key}
-      - DATABASE_URL=mongodb://mongodb:27017/mexn_db
+      - SERVER_URL=${SERVER_URL:-http://localhost:8000}
+      - CORS_ORIGIN=${CORS_ORIGIN:-}
+      - SECRET=${SECRET:?SECRET environment variable is required}
+      - DATABASE_URL=${DATABASE_URL:-mongodb://mongodb:27017/mexn_db}
     depends_on:
       mongodb:
         condition: service_healthy

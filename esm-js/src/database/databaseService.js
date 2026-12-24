@@ -8,9 +8,11 @@ import logger from '../utils/logger.js';
 
 const connectMongodb = async (uri) => {
   try {
-    logger.info('CONNECTING TO DB', { meta: { url: uri } });
+    logger.info('CONNECTING TO DB', null);
     await mongoose.connect(uri);
-    logger.info('CONNECTED TO DB', null);
+    logger.info('CONNECTED TO DB', {
+      meta: { database: mongoose.connection.name },
+    });
     return mongoose.connection;
   } catch (err) {
     logger.error('CONNECTION FAILED', { meta: { error: err } });

@@ -14,7 +14,7 @@ export default {
     }
     logger.info('CONNECTING_TO_DB', {
       meta: {
-        db_url: config.database_url
+        message: 'Attempting MongoDB connection'
       }
     });
     await mongoose.connect(config.database_url);

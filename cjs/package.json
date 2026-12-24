@@ -8,7 +8,7 @@
     "setup": "node -e \"const fs=require('fs'); if(!fs.existsSync('.env')) fs.copyFileSync('.env.example', '.env');\"",
     "dev": "cross-env NODE_ENV=development nodemon index.js",
     "start": "cross-env NODE_ENV=production node index.js",
-    "test": "node --test tests/**/*.test.js",
+    "test": "cross-env NODE_ENV=test DATABASE_URL=mongodb://localhost:27017/test SECRET=test-secret-for-tests node --test tests/**/*.test.js",
     "db:up": "docker compose up -d mongodb",
     "db:down": "docker compose down",
     "db:logs": "docker compose logs -f mongodb",
@@ -51,10 +51,12 @@
     "helmet": "^8.0.0",
     "hpp": "^0.2.3",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^8.8.4",
+    "mongoose": "^9.13.6",
     "morgan": "^1.10.0",
     "rate-limiter-flexible": "^5.0.4",
     "source-map-support": "^0.5.21",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
     "winston": "^3.17.0",
     "xss-clean": "^0.1.4",
     "zod": "^4.4.3"
@@ -69,8 +71,6 @@
     "husky": "^9.1.7",
     "nodemon": "^3.1.7",
     "prettier": "^3.4.2",
-    "supertest": "^7.0.0",
-    "swagger-jsdoc": "^6.2.8",
-    "swagger-ui-express": "^5.0.1"
+    "supertest": "^7.0.0"
   }
 }
