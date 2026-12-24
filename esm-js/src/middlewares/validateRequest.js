@@ -9,8 +9,9 @@ const validateRequest = (schema) => (req, res, next) => {
     });
     next();
   } catch (err) {
-    if (err.errors) {
-      const formattedErrors = err.errors.reduce((acc, error) => {
+    const issues = err && (err.issues || err.errors);
+    if (Array.isArray(issues)) {
+      const formattedErrors = issues.reduce((acc, error) => {
         const path = error.path.join('.');
         acc[path] = error.message;
         return acc;

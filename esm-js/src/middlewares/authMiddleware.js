@@ -14,7 +14,7 @@ export function isAuthorized(req, res, next) {
   }
 
   const accessToken = authHeader.split(' ')[1];
-  const secretKey = config.secret || process.env.SECRET || 'secret';
+  const secretKey = config.secret;
 
   jwt.verify(accessToken, secretKey, (err, decoded) => {
     if (err) {

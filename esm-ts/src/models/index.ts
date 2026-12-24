@@ -1,1 +1,3 @@
-// Your models come here
+import User from './userModel.js';
+
+export { User };

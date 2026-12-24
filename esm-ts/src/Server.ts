@@ -3,7 +3,6 @@ import cors from 'cors';
 import helmet from 'helmet';
 // @ts-expect-error - No type definitions for xss-clean available
 import xss from 'xss-clean';
-const xssClean = xss as any;
 import mongoSanitize from 'express-mongo-sanitize';
 import hpp from 'hpp';
 import morgan from 'morgan';
@@ -19,6 +18,10 @@ import responseMessages from './constants/responseMessages.js';
 import httpError from './utils/httpError.js';
 import globalErrorHandler from './middlewares/globalErrorHandler.js';
 import { swaggerSpec } from './config/swagger.js';
+import config from './config/index.js';
+import { EApplicationEnvironment } from './constants/application.js';
+
+const xssClean = xss as () => express.RequestHandler;
 
 class Server {
   options: ServerOptions;
@@ -40,9 +43,23 @@ class Server {
     api.use(mongoSanitize());
     api.use(hpp());
     api.use(morgan('dev'));
+
+    const allowedOrigins = (config.cors_origin || '')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean);
+    const corsOrigin =
+      config.env === EApplicationEnvironment.PRODUCTION
+        ? allowedOrigins.length > 0
+          ? allowedOrigins
+          : false
+        : allowedOrigins.length > 0
+          ? allowedOrigins
+          : true;
+
     api.use(
       cors({
-        origin: true,
+        origin: corsOrigin,
         credentials: true
       })
     );
@@ -55,8 +72,10 @@ class Server {
   async mountRoutes() {
     this.api?.use('/api/v1/health', HealthRouter);
 
-    // Swagger UI Setup
-    this.api?.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+    // Swagger UI Setup (disabled in production by default)
+    if ((this.options.env || config.env) !== 'production') {
+      this.api?.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+    }
     return true;
   }
 
@@ -96,9 +115,11 @@ class Server {
             SERVER_URL: this.options.server_url
           }
         });
-        logger.info(`SWAGGER_STARTED`, {
-          meta: { url: `${this.options.server_url || ''}/api/docs` }
-        });
+        if ((this.options.env || config.env) !== 'production') {
+          logger.info(`SWAGGER_STARTED`, {
+            meta: { url: `${this.options.server_url || ''}/api/docs` }
+          });
+        }
       });
 
       // Graceful shutdown handling
@@ -125,7 +146,9 @@ class Server {
             logger.info('Shutting down server gracefully!');
             process.exit(0);
           } catch (err) {
-            logger.error('Error during database teardown', { meta: { error: err } });
+            logger.error('Error during database teardown', {
+              meta: { error: err }
+            });
             process.exit(1);
           }
         });

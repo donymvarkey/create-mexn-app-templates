@@ -1,5 +1,6 @@
 import DotenvFlow from 'dotenv-flow';
 import { z } from 'zod';
+import { EApplicationEnvironment } from '../constants/application.js';
 
 DotenvFlow.config();
 
@@ -11,8 +12,9 @@ const envSchema = z.object({
   SECRET: z.string({
     message: 'SECRET environment variable is required for JWT'
   }),
-  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  SERVER_URL: z.string().default('http://localhost:8000')
+  NODE_ENV: z.enum(EApplicationEnvironment).default(EApplicationEnvironment.DEVELOPMENT),
+  SERVER_URL: z.string().default('http://localhost:8000'),
+  CORS_ORIGIN: z.string().default('')
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
@@ -30,5 +32,6 @@ export default {
   database_url: envVars.DATABASE_URL,
   secret: envVars.SECRET,
   env: envVars.NODE_ENV,
-  server_url: envVars.SERVER_URL
+  server_url: envVars.SERVER_URL,
+  cors_origin: envVars.CORS_ORIGIN
 };

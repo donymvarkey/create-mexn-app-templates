@@ -103,6 +103,15 @@ esm-ts/
 
 ## Docker
 
+- **Create the Compose environment file and set a strong JWT secret:**
+
+  ```bash
+  cp .env.example .env
+  ```
+
+  Edit `.env` and replace `replace_with_a_strong_random_secret` for `SECRET`.
+  Docker Compose automatically reads this `.env` file.
+
 - **Run with Docker Compose (App + MongoDB):**
   ```bash
   docker compose up -d --build
@@ -114,13 +123,14 @@ esm-ts/
 
 ## Configuration
 
-| Variable       | Description                                            | Default / Example                  |
-| :------------- | :----------------------------------------------------- | :--------------------------------- |
-| `NODE_ENV`     | Application environment (`development` / `production`) | `development`                      |
-| `PORT`         | Server listening port                                  | `8000`                             |
-| `SERVER_URL`   | Base URL of the API server                             | `http://localhost:8000`            |
-| `SECRET`       | Secret key for signing and verifying JWT tokens        | `super_secret_key`                 |
-| `DATABASE_URL` | MongoDB connection URI string                          | `mongodb://localhost:27017/dbname` |
+| Variable       | Description                                            | Default / Example                     |
+| :------------- | :----------------------------------------------------- | :------------------------------------ |
+| `NODE_ENV`     | Application environment (`development` / `production`) | `development`                         |
+| `PORT`         | Server listening port                                  | `8000`                                |
+| `SERVER_URL`   | Base URL of the API server                             | `http://localhost:8000`               |
+| `SECRET`       | Secret key for signing and verifying JWT tokens        | `replace_with_a_strong_random_secret` |
+| `DATABASE_URL` | MongoDB connection URI string                          | `mongodb://localhost:27017/dbname`    |
+| `CORS_ORIGIN`  | Comma-separated allowed origins (required in prod)     | `http://localhost:3000`               |
 
 ## API Endpoints
 

@@ -12,6 +12,7 @@ import mongoose from 'mongoose';
 import { connectMongodb } from './database/databaseService.js';
 import { swaggerSpec } from './config/swagger.js';
 import { initRateLimiter } from './config/rateLimiter.js';
+import appConfig from './config/index.js';
 
 // Import Routes & Middlewares
 import healthRoute from './routes/healthRoute.js';
@@ -34,9 +35,22 @@ class Server {
 
     api.use(urlencoded({ limit: '10mb', extended: true }));
     api.use(json({ limit: '10mb' }));
+    const allowedOrigins = (appConfig.cors_origin || '')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean);
+    const corsOrigin =
+      appConfig.env === 'production'
+        ? allowedOrigins.length > 0
+          ? allowedOrigins
+          : false
+        : allowedOrigins.length > 0
+          ? allowedOrigins
+          : true;
+
     api.use(
       cors({
-        origin: true,
+        origin: corsOrigin,
         credentials: true,
       }),
     );
@@ -58,8 +72,10 @@ class Server {
   async mountRoutes() {
     this.api.use('/api/v1/health', healthRoute);
 
-    // Swagger Setup
-    this.api.use('/api/docs', serve, setup(swaggerSpec));
+    // Swagger Setup (disabled in production by default)
+    if ((this.options.env || appConfig.env) !== 'production') {
+      this.api.use('/api/docs', serve, setup(swaggerSpec));
+    }
     return true;
   }
 
@@ -97,15 +113,19 @@ class Server {
             SERVER_URL: this.options.server_url,
           },
         });
-        logger.info('SWAGGER_STARTED ', {
-          meta: { url: `${this.options.server_url}/api/docs` },
-        });
+        if ((this.options.env || appConfig.env) !== 'production') {
+          logger.info('SWAGGER_STARTED', {
+            meta: { url: `${this.options.server_url}/api/docs` },
+          });
+        }
       });
 
       // Handle user interrupts eg: CTRL+C, SIGTERM
       let isShuttingDown = false;
       const shutdown = (signal) => {
-        if (isShuttingDown) {return;}
+        if (isShuttingDown) {
+          return;
+        }
         isShuttingDown = true;
 
         logger.info('RECEIVED SIGNAL', {
